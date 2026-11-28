@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h4">{{ view.item.name }} - {{ view.item.batch }}</h1>
+<p>Category: {{ view.item.category }} | Supplier: {{ view.item.supplier }} | Quantity: {{ view.item.quantity }} | Weight: {{ view.item.weight_kg }} kg each</p>
+<p>Expiry: {{ view.item.expiry_date }} | Status: {{ view.status }} | Discount: {{ view.discount }}% off | Suggested price: Rs {{ view.suggested }}</p>
+{% if view.item.id == sell_first_id %}<p><span class="badge bg-success">Sell this batch first</span> This is the soonest-expiring batch of {{ view.item.name }}.</p>{% endif %}
+<h2 class="h5">All batches of {{ view.item.name }}, soonest expiry first</h2>
+<ul>
+{% for b in batches %}<li>{{ b.item.batch }} - {{ b.item.expiry_date }} - {{ b.status }} - Qty {{ b.item.quantity }}{% if b.item.id == sell_first_id %} - Sell this batch first{% endif %}</li>{% endfor %}
+</ul>
+<h2 class="h5">Log stock saved</h2>
+<form method="post" action="/item/{{ view.item.id }}/action" class="bg-white p-3 mb-3">
+  <div class="mb-3"><label class="form-label">Quantity</label><input class="form-control" type="number" min="1" max="{{ view.item.quantity }}" name="quantity" required value="1"></div>
+  <div class="mb-3"><label class="form-label">Action</label><select class="form-select" name="action"><option value="sold">Sold at discount</option><option value="cleared">Cleared</option><option value="donated">Donated</option></select></div>
+  <div class="mb-3"><label class="form-label">Recipient (for donations, e.g. local food bank)</label><input class="form-control" name="recipient" placeholder="Local food bank"></div>
+  <button class="btn btn-success">Log it</button>
+</form>
+<form method="post" action="/delete/{{ view.item.id }}" onsubmit="return confirm('Delete this item?')"><button class="btn btn-outline-danger">Delete item</button></form>
+<p><a href="/">Back to dashboard</a></p>
+{% endblock %}

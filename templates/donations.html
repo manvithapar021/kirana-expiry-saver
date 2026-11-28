@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h4">Waste saved and donations</h1>
+<p>Rs {{ waste.total_value_saved }} saved from expiry | {{ waste.total_items_saved }} items saved | {{ waste.total_kg_saved }} kg of food saved | {{ waste.total_donated_kg }} kg donated</p>
+<table class="table table-striped bg-white">
+<thead><tr><th>Date</th><th>Item</th><th>Action</th><th>Qty</th><th>Value saved (Rs)</th><th>Weight saved (kg)</th><th>Recipient</th></tr></thead>
+<tbody>
+{% for l in logs %}
+<tr><td>{{ l.date }}</td><td>{{ l.item_name }}</td><td>{{ l.action }}</td><td>{{ l.quantity }}</td><td>{{ l.value_saved }}</td><td>{{ l.weight_saved }}</td><td>{{ l.recipient or '-' }}</td></tr>
+{% else %}
+<tr><td colspan="7">Nothing logged yet. Mark an item sold, cleared, or donated from its page.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+<p><a href="/">Back to dashboard</a></p>
+{% endblock %}

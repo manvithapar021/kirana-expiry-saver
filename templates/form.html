@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h4">{% if item %}Edit {{ item.name }}{% else %}Add stock item{% endif %}</h1>
+<form method="post" class="bg-white p-3">
+  <div class="mb-3"><label class="form-label">Name</label><input class="form-control" name="name" required value="{{ item.name if item else '' }}"></div>
+  <div class="mb-3"><label class="form-label">Category</label><select class="form-select" name="category">{% for c in categories %}<option value="{{ c }}" {% if item and item.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+  <div class="mb-3"><label class="form-label">Batch</label><input class="form-control" name="batch" value="{{ item.batch if item else '' }}"></div>
+  <div class="mb-3"><label class="form-label">Quantity</label><input class="form-control" type="number" min="0" name="quantity" required value="{{ item.quantity if item else 0 }}"></div>
+  <div class="mb-3"><label class="form-label">Weight per item (kg)</label><input class="form-control" type="number" step="0.01" min="0" name="weight_kg" value="{{ item.weight_kg if item else 1.0 }}"></div>
+  <div class="mb-3"><label class="form-label">Cost price (Rs)</label><input class="form-control" type="number" step="0.01" min="0" name="cost_price" required value="{{ item.cost_price if item else 0 }}"></div>
+  <div class="mb-3"><label class="form-label">Selling price (Rs)</label><input class="form-control" type="number" step="0.01" min="0" name="selling_price" required value="{{ item.selling_price if item else 0 }}"></div>
+  <div class="mb-3"><label class="form-label">Expiry date</label><input class="form-control" type="date" name="expiry_date" required value="{{ item.expiry_date if item else '' }}"></div>
+  <div class="mb-3"><label class="form-label">Supplier</label><input class="form-control" name="supplier" value="{{ item.supplier if item else '' }}"></div>
+  <button class="btn btn-success">Save</button>
+  <a class="btn btn-outline-secondary" href="/">Cancel</a>
+</form>
+{% endblock %}

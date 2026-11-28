@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h4">Stock expiring soon? Sell it first, discount it, or donate it.</h1>
+<p class="text-muted">Value at risk is the cost value of stock expiring in the next 30 days, including expired stock.</p>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-2"><div class="card p-3"><strong>Rs {{ metrics.value_at_risk }}</strong><br>Value at risk</div></div>
+  <div class="col-md-2"><div class="card p-3"><strong>{{ metrics.total_items }}</strong><br>Items</div></div>
+  <div class="col-md-2"><div class="card p-3"><strong>Rs {{ metrics.total_cost_value }}</strong><br>Stock cost value</div></div>
+  <div class="col-md-2"><div class="card p-3 text-danger"><strong>{{ metrics.buckets["Expired"] }}</strong><br>Expired</div></div>
+  <div class="col-md-2"><div class="card p-3 text-warning"><strong>{{ metrics.buckets["Urgent (7 days)"] }}</strong><br>Urgent, 7 days</div></div>
+  <div class="col-md-2"><div class="card p-3 text-success"><strong>{{ metrics.buckets["OK"] }}</strong><br>OK</div></div>
+</div>
+
+<div class="card p-3 mb-4">
+  <h2 class="h5">Waste saved</h2>
+  <p class="mb-1">Rs {{ waste.total_value_saved }} saved from expiry | {{ waste.total_items_saved }} items saved | {{ waste.total_kg_saved }} kg of food saved | {{ waste.total_donated_kg }} kg donated</p>
+  <p class="text-muted small mb-0">Weight uses each item's weight field, default 1 kg when not given.</p>
+</div>
+
+{% if groups %}
+<div class="card p-3 mb-4">
+  <h2 class="h5">FEFO picking guide: First Expiry, First Out</h2>
+  {% for g in groups %}
+  <p class="mb-1"><strong>{{ g.name }}</strong>:
+    {% for b in g.batches %}
+      {{ b.batch }} ({{ b.expiry_date }}){% if b.id == g.sell_first_id %} <span class="badge bg-success">Sell this batch first</span>{% endif %}{% if not loop.last %} then {% endif %}
+    {% endfor %}
+  </p>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="d-flex gap-2 mb-3 flex-wrap">
+  <a class="btn btn-success" href="/add">Add stock item</a>
+  <button class="btn btn-outline-success" onclick="navigator.clipboard.writeText(window.location.origin + '/clearance'); this.textContent='Link copied';">Copy clearance link</button>
+  <span class="align-self-center text-muted">{{ clearance_count }} items on clearance</span>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-4"><input class="form-control" name="q" placeholder="Search by name" value="{{ q }}"></div>
+  <div class="col-md-3"><select class="form-select" name="category"><option value="">All categories</option>{% for c in categories %}<option value="{{ c }}" {% if category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><select class="form-select" name="status"><option value="">All statuses</option>{% for s in ["Expired", "Urgent (7 days)", "Expires in 14 days", "Expires in 30 days", "OK"] %}<option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Filter</button></div>
+</form>
+
+<table class="table table-striped bg-white">
+<thead><tr><th>Item</th><th>Batch</th><th>Qty</th><th>Expiry</th><th>Status</th><th>Discount</th><th>Suggested price</th><th></th></tr></thead>
+<tbody>
+{% for v in views %}
+<tr>
+  <td><a href="/item/{{ v.item.id }}">{{ v.item.name }}</a><br><small class="text-muted">{{ v.item.category }} | {{ v.item.supplier }}</small>{% if v.item.id in sell_first_ids %} <span class="badge bg-success">Sell this batch first</span>{% endif %}</td>
+  <td>{{ v.item.batch }}</td>
+  <td>{{ v.item.quantity }}</td>
+  <td>{{ v.item.expiry_date }}</td>
+  <td>{{ v.status }}</td>
+  <td>{% if v.discount %}{{ v.discount }}% off{% else %}-{% endif %}</td>
+  <td>Rs {{ v.suggested }}</td>
+  <td><a class="btn btn-sm btn-outline-primary" href="/edit/{{ v.item.id }}">Edit</a></td>
+</tr>
+{% else %}
+<tr><td colspan="8">No items yet. Add your first stock item.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endblock %}

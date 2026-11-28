@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h4">Clearance Board</h1>
+<p class="text-muted">Discounted stock expiring soon, still safe to sell. Share this page on WhatsApp to clear it before it expires.</p>
+{% if views %}
+<div class="row g-3">
+{% for v in views %}
+<div class="col-md-4"><div class="card p-3">
+  <h2 class="h5">{{ v.item.name }}</h2>
+  <p class="mb-1">Batch {{ v.item.batch }} | {{ v.item.category }}</p>
+  <p class="mb-1"><s>Rs {{ v.item.selling_price }}</s> <strong>Rs {{ v.suggested }}</strong> ({{ v.discount }}% off)</p>
+  <p class="mb-1">Expires {{ v.item.expiry_date }} | {{ v.status }}</p>
+  <p class="mb-0">{{ v.item.quantity }} in stock</p>
+</div></div>
+{% endfor %}
+</div>
+{% else %}
+<p>No clearance items right now. Check back soon.</p>
+{% endif %}
+{% endblock %}
